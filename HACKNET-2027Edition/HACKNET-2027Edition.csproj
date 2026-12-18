@@ -20,6 +20,10 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
   <!-- Game and loader assemblies: referenced from your own install, never copied or committed. -->
   <ItemGroup>
     <Reference Include="Hacknet">
@@ -40,6 +44,11 @@
     </Reference>
     <Reference Include="0Harmony">
       <HintPath>$(HacknetDir)BepInEx\core\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- Newtonsoft.Json ships with BepInEx, so the mod needs no extra DLLs. -->
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(HacknetDir)BepInEx\core\Newtonsoft.Json.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="PathfinderAPI">
