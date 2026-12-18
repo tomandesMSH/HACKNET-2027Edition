@@ -27,6 +27,7 @@ internal static class GameContext
         Section(sb, "Player", () => Player(os));
         Section(sb, "Connected node", () => ConnectedNode(os));
         Section(sb, "Current folder", () => CurrentFolder(os));
+        Section(sb, "Active mission", () => Mission(os));
         sb.AppendLine("</game_state>");
         return sb.ToString();
     }
@@ -128,6 +129,69 @@ internal static class GameContext
             if (folder != null) names.Add(folder.name);
         }
         return string.Join("/", names);
+    }
+
+    private static string Mission(OS os)
+    {
+        var m = os.currentMission;
+        if (m == null) return "No active mission.";
+        var sb = new StringBuilder();
+        sb.AppendLine($"Email from: {m.email.sender}");
+        sb.AppendLine($"Subject: {m.email.subject}");
+        sb.AppendLine("Body: " + Clip(m.email.body));
+        if (m.email.attachments != null && m.email.attachments.Count > 0)
+            sb.AppendLine("Attachments: " + Clip(string.Join(" | ", m.email.attachments)));
+
+        if (m.goals != null && m.goals.Count > 0)
+        {
+            sb.AppendLine("Goals:");
+            foreach (var g in m.goals)
+            {
+                bool done;
+                try { done = g.isComplete(); } catch { done = false; }
+                sb.AppendLine($"- [{(done ? "done" : "todo")}] {DescribeGoal(g)}");
+            }
+        }
+        if (os.branchMissions != null && os.branchMissions.Count > 0)
+            sb.AppendLine("Other open branches: " + string.Join("; ", os.branchMissions.Select(b => b.email.subject)));
+        return sb.ToString();
+    }
+
+    // Goals are many small classes (FileDeletionMission, GetAdminMission, ...).
+    // Describe any of them by its type name plus its simple public fields.
+    private static string DescribeGoal(object goal)
+    {
+        var t = goal.GetType();
+        var parts = new List<string>();
+        foreach (var f in t.GetFields(BindingFlags.Public | BindingFlags.Instance))
+        {
+            object v;
+            try { v = f.GetValue(goal); } catch { continue; }
+            string text = DescribeValue(v);
+            if (!string.IsNullOrEmpty(text)) parts.Add($"{f.Name}={text}");
+        }
+        string name = t.Name.Replace("Mission", "");
+        return parts.Count == 0 ? name : $"{name} ({string.Join(", ", parts)})";
+    }
+
+    private static string DescribeValue(object v)
+    {
+        switch (v)
+        {
+            case null: return null;
+            case OS _: return null;
+            case string s: return s.Length == 0 ? null : Clip(s, 200);
+            case bool b: return b ? "true" : "false";
+            case int or float or double or byte: return v.ToString();
+            case Computer c: return $"{c.name} ({c.ip})";
+            case Folder f: return $"folder '{f.name}'";
+            case FileEntry fe: return $"file '{fe.name}'";
+            case Daemon d: return $"service '{d.name}'";
+            case IEnumerable e:
+                var items = e.Cast<object>().Take(5).Select(DescribeValue).Where(x => x != null).ToList();
+                return items.Count == 0 ? null : "[" + string.Join(", ", items) + "]";
+            default: return null;
+        }
     }
 
     private static string NodeType(byte type) => type switch
