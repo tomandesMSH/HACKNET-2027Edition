@@ -57,6 +57,12 @@
     </Reference>
   </ItemGroup>
 
+  <!-- dotnet build -c Release -p:Deploy=true copies the mod into your Hacknet install. -->
+  <Target Name="DeployToHacknet" AfterTargets="Build" Condition=" '$(Deploy)' == 'true' ">
+    <Copy SourceFiles="$(OutDir)HACKNET-2027Edition.dll" DestinationFolder="$(HacknetDir)BepInEx\plugins\HACKNET-2027Edition\" />
+    <Message Importance="high" Text="Deployed to $(HacknetDir)BepInEx\plugins\HACKNET-2027Edition\" />
+  </Target>
+
   <ItemGroup>
     <EmbeddedResource Include="HacknetGuide.md" LogicalName="HACKNET_2027Edition.HacknetGuide.md" />
   </ItemGroup>
