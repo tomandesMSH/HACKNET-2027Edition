@@ -75,6 +75,7 @@ public sealed class Hacknet2027EditionPlugin : BepInEx.Hacknet.HacknetPlugin
     private void OnCommand(OS os, string[] args)
     {
         string first = args.Length > 1 ? args[1].ToLowerInvariant() : "";
+        bool hint = false;
         string question;
 
         switch (first)
@@ -93,6 +94,11 @@ public sealed class Hacknet2027EditionPlugin : BepInEx.Hacknet.HacknetPlugin
                 // Shows exactly what is sent to the AI, so players can see what it knows.
                 os.write(TerminalText.Sanitize(GameContext.Build(os)));
                 return;
+            case "hint":
+                hint = true;
+                question = string.Join(" ", args.Skip(2)).Trim();
+                if (question.Length == 0) question = "I'm stuck. What should I do next?";
+                break;
             default:
                 question = string.Join(" ", args.Skip(1)).Trim();
                 break;
@@ -110,13 +116,13 @@ public sealed class Hacknet2027EditionPlugin : BepInEx.Hacknet.HacknetPlugin
         try { state = GameContext.Build(os); }
         catch (Exception e) { state = "<game_state>(could not read game state: " + e.GetType().Name + ")</game_state>"; }
 
-        os.write("AI: thinking...");
+        os.write(hint ? "AI: thinking of a hint..." : "AI: thinking...");
 
         Task.Run(async () =>
         {
             try
             {
-                string answer = await _assistant.AskAsync(question, state, false).ConfigureAwait(false);
+                string answer = await _assistant.AskAsync(question, state, hint).ConfigureAwait(false);
                 WriteAnswer(os, answer);
             }
             catch (Exception e)
@@ -144,6 +150,7 @@ public sealed class Hacknet2027EditionPlugin : BepInEx.Hacknet.HacknetPlugin
         string c = _settings.CommandName;
         os.write("-------------- HACKNET-2027Edition --------------");
         os.write($"{c} <question>   ask about your current situation");
+        os.write($"{c} hint [q]     get a small nudge instead of the answer");
         os.write($"{c} reset        forget the conversation so far");
         os.write($"{c} context      show the game info the AI can see");
         os.write($"Example: {c} how do I get into this node?");
