@@ -28,6 +28,10 @@ internal static class GameContext
         Section(sb, "Connected node", () => ConnectedNode(os));
         Section(sb, "Current folder", () => CurrentFolder(os));
         Section(sb, "Active mission", () => Mission(os));
+        Section(sb, "Trace", () => Trace(os));
+        Section(sb, "Programs in the player's /bin", () => Bin(os));
+        Section(sb, "Known nodes on the network map", () => Nodes(os));
+        Section(sb, "Recent terminal output (newest first)", () => Terminal(os));
         sb.AppendLine("</game_state>");
         return sb.ToString();
     }
@@ -192,6 +196,45 @@ internal static class GameContext
                 return items.Count == 0 ? null : "[" + string.Join(", ", items) + "]";
             default: return null;
         }
+    }
+
+    private static string Trace(OS os)
+    {
+        if (os.traceTracker == null || !os.traceTracker.active) return "No trace running.";
+        return "A TRACE IS RUNNING against the player right now. Disconnect (dc) before it completes!";
+    }
+
+    private static string Bin(OS os)
+    {
+        var bin = os.thisComputer?.files?.root?.searchForFolder("bin");
+        if (bin == null) return "(no /bin folder)";
+        return bin.files.Count == 0 ? "(empty)" : string.Join(", ", bin.files.Select(f => f.name));
+    }
+
+    private static string Nodes(OS os)
+    {
+        var map = os.netMap;
+        if (map?.visibleNodes == null) return null;
+        var sb = new StringBuilder();
+        foreach (int i in map.visibleNodes.Take(MaxNodes))
+        {
+            if (i < 0 || i >= map.nodes.Count) continue;
+            var c = map.nodes[i];
+            if (c == os.thisComputer) continue;
+            bool admin = c.adminIP == os.thisComputer.ip;
+            sb.AppendLine($"- {c.name} ({c.ip}){(admin ? " [ADMIN]" : "")}");
+        }
+        return sb.ToString();
+    }
+
+    private static string Terminal(OS os)
+    {
+        string recent = os.terminal?.GetRecentTerminalHistoryString();
+        if (string.IsNullOrEmpty(recent)) return null;
+        var lines = recent.Split(new[] { "\r\n" }, StringSplitOptions.None)
+                          .Where(l => !string.IsNullOrWhiteSpace(l))
+                          .Take(MaxTerminalLines);
+        return string.Join("\n", lines);
     }
 
     private static string NodeType(byte type) => type switch
