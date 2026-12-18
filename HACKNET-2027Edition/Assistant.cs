@@ -14,8 +14,8 @@ namespace HACKNET_2027Edition;
 
 /// <summary>
 /// Talks to any OpenAI-compatible chat completions API (OpenRouter by default,
-/// or a local server such as Ollama or LM Studio). Sends the game snapshot
-/// with each question.
+/// or a local server such as Ollama or LM Studio). Keeps a short conversation
+/// history so follow-up questions work, and sends the game snapshot with each question.
 /// </summary>
 internal sealed class Assistant
 {
@@ -23,11 +23,18 @@ internal sealed class Assistant
 
     private readonly Settings _settings;
     private readonly string _systemPrompt;
+    private readonly List<JObject> _history = new();
+    private readonly object _lock = new();
 
     public Assistant(Settings settings)
     {
         _settings = settings;
         _systemPrompt = LoadGuide().Replace("{COMMAND}", settings.CommandName);
+    }
+
+    public void Reset()
+    {
+        lock (_lock) _history.Clear();
     }
 
     public async Task<string> AskAsync(string question, string gameState, bool hintMode)
@@ -40,6 +47,7 @@ internal sealed class Assistant
         var userMessage = Message("user", userText);
 
         var messages = new JArray { Message("system", _systemPrompt) };
+        lock (_lock) foreach (var m in _history) messages.Add(m);
         messages.Add(userMessage);
 
         var body = new JObject
@@ -69,6 +77,13 @@ internal sealed class Assistant
         string answer = ((string)parsed.SelectToken("choices[0].message.content") ?? "").Trim();
         if (answer.Length == 0) answer = "(no answer - try asking again)";
 
+        lock (_lock)
+        {
+            _history.Add(userMessage);
+            _history.Add(Message("assistant", answer));
+            int maxMessages = Math.Max(1, _settings.MaxTurns) * 2;
+            while (_history.Count > maxMessages) _history.RemoveRange(0, 2);
+        }
         return answer;
     }
 
