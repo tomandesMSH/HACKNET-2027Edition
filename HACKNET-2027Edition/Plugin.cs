@@ -1,0 +1,61 @@
+using System.Collections.Generic;
+using BepInEx;
+using Hacknet;
+using Pathfinder.Command;
+
+namespace HACKNET_2027Edition;
+
+internal sealed class Settings
+{
+    public string ApiKey;
+    public string BaseUrl;
+    public string Model;
+    public List<string> FallbackModels;
+    public int MaxTurns;
+    public string CommandName;
+}
+
+[BepInPlugin(Guid, Name, Version)]
+[BepInDependency("com.Pathfinder.API", BepInDependency.DependencyFlags.HardDependency)]
+public sealed class Hacknet2027EditionPlugin : BepInEx.Hacknet.HacknetPlugin
+{
+    public const string Guid = "hacknet-2027edition";
+    public const string Name = "HACKNET-2027Edition";
+    public const string Version = "1.1.0";
+
+    private Settings _settings;
+
+    public override bool Load()
+    {
+        _settings = new Settings
+        {
+            CommandName = Config.Bind("AI", "CommandName", "ai",
+                "The terminal command that calls the AI. Restart Hacknet after changing it.").Value.Trim().ToLowerInvariant(),
+        };
+        if (_settings.CommandName.Length == 0 || _settings.CommandName.Contains(" ")) _settings.CommandName = "ai";
+
+        CommandManager.RegisterCommand(_settings.CommandName, OnCommand);
+        Log.LogInfo($"{Name} {Version} loaded. Type '{_settings.CommandName} help' in the terminal.");
+        return true;
+    }
+
+    public override bool Unload()
+    {
+        CommandManager.UnregisterCommand(_settings.CommandName);
+        return base.Unload();
+    }
+
+    private void OnCommand(OS os, string[] args)
+    {
+        PrintHelp(os);
+    }
+
+    private void PrintHelp(OS os)
+    {
+        string c = _settings.CommandName;
+        os.write("-------------- HACKNET-2027Edition --------------");
+        os.write($"{c} <question>   ask about your current situation");
+        os.write($"Example: {c} how do I get into this node?");
+        os.write("------------------------------------------------");
+    }
+}
