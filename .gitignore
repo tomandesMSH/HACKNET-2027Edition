@@ -1,0 +1,21 @@
+# build output
+bin/
+obj/
+dist/
+*.user
+.vs/
+.idea/
+
+# local-only notes and machine-specific build settings
+MODLOG.md
+Local.props
+
+# never commit secrets
+*.cfg
+.env
+*.key
+
+# never commit game files
+*.exe
+FNA.dll
+Hacknet*.dll
