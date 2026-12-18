@@ -48,7 +48,17 @@ public sealed class Hacknet2027EditionPlugin : BepInEx.Hacknet.HacknetPlugin
 
     private void OnCommand(OS os, string[] args)
     {
-        PrintHelp(os);
+        string first = args.Length > 1 ? args[1].ToLowerInvariant() : "";
+        switch (first)
+        {
+            case "context":
+                // Shows exactly what is sent to the AI, so players can see what it knows.
+                os.write(TerminalText.Sanitize(GameContext.Build(os)));
+                return;
+            default:
+                PrintHelp(os);
+                return;
+        }
     }
 
     private void PrintHelp(OS os)
@@ -56,6 +66,7 @@ public sealed class Hacknet2027EditionPlugin : BepInEx.Hacknet.HacknetPlugin
         string c = _settings.CommandName;
         os.write("-------------- HACKNET-2027Edition --------------");
         os.write($"{c} <question>   ask about your current situation");
+        os.write($"{c} context      show the game info the AI can see");
         os.write($"Example: {c} how do I get into this node?");
         os.write("------------------------------------------------");
     }
