@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Optional: put <HacknetDir> in a Local.props in the repo root (gitignored)
+       if Hacknet isn't in the default Steam folder. -->
+  <Import Project="..\Local.props" Condition="Exists('..\Local.props')" />
+
+  <PropertyGroup Condition=" '$(HacknetDir)' == '' ">
+    <HacknetDir Condition="$([MSBuild]::IsOSPlatform('Windows'))">C:\Program Files (x86)\Steam\steamapps\common\Hacknet\</HacknetDir>
+    <HacknetDir Condition="$([MSBuild]::IsOSPlatform('Linux'))">$(HOME)/.local/share/Steam/steamapps/common/Hacknet/</HacknetDir>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>HACKNET-2027Edition</AssemblyName>
+    <RootNamespace>HACKNET_2027Edition</RootNamespace>
+    <Version>1.1.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <!-- Game and loader assemblies: referenced from your own install, never copied or committed. -->
+  <ItemGroup>
+    <Reference Include="Hacknet">
+      <HintPath>$(HacknetDir)Hacknet.exe</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="FNA">
+      <HintPath>$(HacknetDir)FNA.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx.Core">
+      <HintPath>$(HacknetDir)BepInEx\core\BepInEx.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx.Hacknet">
+      <HintPath>$(HacknetDir)BepInEx\core\BepInEx.Hacknet.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(HacknetDir)BepInEx\core\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="PathfinderAPI">
+      <HintPath>$(HacknetDir)BepInEx\plugins\PathfinderAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
