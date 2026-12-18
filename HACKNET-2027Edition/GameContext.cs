@@ -26,6 +26,7 @@ internal static class GameContext
         sb.AppendLine("<game_state>");
         Section(sb, "Player", () => Player(os));
         Section(sb, "Connected node", () => ConnectedNode(os));
+        Section(sb, "Current folder", () => CurrentFolder(os));
         sb.AppendLine("</game_state>");
         return sb.ToString();
     }
@@ -101,6 +102,32 @@ internal static class GameContext
         if (knownUsers != null && knownUsers.Count > 0)
             sb.AppendLine("Accounts the player has found: " + string.Join(", ", knownUsers));
         return sb.ToString();
+    }
+
+    private static string CurrentFolder(OS os)
+    {
+        Folder f = Programs.getCurrentFolder(os);
+        if (f == null) return null;
+        var sb = new StringBuilder();
+        var where = os.connectedComp ?? os.thisComputer;
+        sb.AppendLine($"Path on {where?.name}: /{PathOf(os)}");
+        if (f.folders.Count > 0)
+            sb.AppendLine("Folders: " + string.Join(", ", f.folders.Select(x => x.name)));
+        if (f.files.Count > 0)
+            sb.AppendLine("Files: " + string.Join(", ", f.files.Take(MaxFilesPerFolder).Select(x => x.name))
+                          + (f.files.Count > MaxFilesPerFolder ? $" ... (+{f.files.Count - MaxFilesPerFolder} more)" : ""));
+        return sb.ToString();
+    }
+
+    private static string PathOf(OS os)
+    {
+        var names = new List<string>();
+        for (int depth = 1; depth <= os.navigationPath.Count; depth++)
+        {
+            var folder = Programs.getFolderAtDepth(os, depth);
+            if (folder != null) names.Add(folder.name);
+        }
+        return string.Join("/", names);
     }
 
     private static string NodeType(byte type) => type switch
