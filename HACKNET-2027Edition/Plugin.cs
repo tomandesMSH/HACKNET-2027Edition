@@ -67,6 +67,10 @@ public sealed class Hacknet2027EditionPlugin : BepInEx.Hacknet.HacknetPlugin
         CommandManager.RegisterCommand(_settings.CommandName, OnCommand);
         Log.LogInfo($"{Name} {Version} loaded: model {_settings.Model} at {_settings.BaseUrl}. Type '{_settings.CommandName} help' in the terminal.");
 
+        // Diagnostics: set HACKNET_2027EDITION_SELFTEST=1 before launching Hacknet to send one
+        // test question at startup and write the outcome to BepInEx/LogOutput.log.
+        if (Environment.GetEnvironmentVariable("HACKNET_2027EDITION_SELFTEST") == "1")
+            Task.Run(SelfTest);
         return true;
     }
 
@@ -74,6 +78,25 @@ public sealed class Hacknet2027EditionPlugin : BepInEx.Hacknet.HacknetPlugin
     {
         CommandManager.UnregisterCommand(_settings.CommandName);
         return base.Unload();
+    }
+
+    private async Task SelfTest()
+    {
+        try
+        {
+            string answer = await _assistant.AskAsync("In one short line: what does the porthack command do?",
+                "<game_state>(self-test, no game loaded)</game_state>", false).ConfigureAwait(false);
+            Log.LogInfo("SELFTEST answer: " + TerminalText.Sanitize(answer));
+        }
+        catch (Exception e)
+        {
+            Log.LogInfo("SELFTEST error: " + Assistant.DescribeError(e, _settings.CommandName));
+            Log.LogDebug(e);
+        }
+        finally
+        {
+            _assistant.Reset();
+        }
     }
 
     private void OnCommand(OS os, string[] args)
