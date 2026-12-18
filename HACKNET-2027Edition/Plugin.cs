@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using BepInEx;
 using Hacknet;
 using Pathfinder.Command;
@@ -57,5 +58,38 @@ public sealed class Hacknet2027EditionPlugin : BepInEx.Hacknet.HacknetPlugin
         os.write($"{c} <question>   ask about your current situation");
         os.write($"Example: {c} how do I get into this node?");
         os.write("------------------------------------------------");
+    }
+}
+
+internal static class TerminalText
+{
+    /// <summary>
+    /// Hacknet's fonts only contain basic characters; anything else can crash text drawing.
+    /// Replace common typography and markdown leftovers with plain ASCII.
+    /// </summary>
+    public static string Sanitize(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return "";
+        text = text.Replace("\r", "").Replace("**", "").Replace("```", "").Replace("`", "")
+                   .Replace("### ", "").Replace("## ", "").Replace("# ", "");
+        var sb = new StringBuilder(text.Length);
+        foreach (char ch in text)
+        {
+            switch (ch)
+            {
+                case '‘': case '’': sb.Append('\''); break;
+                case '“': case '”': sb.Append('"'); break;
+                case '–': case '—': case '−': sb.Append('-'); break;
+                case '…': sb.Append("..."); break;
+                case '•': sb.Append('-'); break;
+                case '→': sb.Append("->"); break;
+                case '\t': sb.Append("  "); break;
+                case '\n': sb.Append('\n'); break;
+                default:
+                    sb.Append(ch >= 32 && ch < 127 ? ch : '?');
+                    break;
+            }
+        }
+        return sb.ToString();
     }
 }
