@@ -57,6 +57,11 @@ internal sealed class Assistant
             ["max_tokens"] = 2000,
             ["temperature"] = 0.4,
         };
+        // OpenRouter tries these models in order if the first is unavailable or rate limited.
+        var fallbacks = _settings.FallbackModels.Where(m => m != _settings.Model).ToList();
+        if (fallbacks.Count > 0 && _settings.BaseUrl.Contains("openrouter.ai"))
+            body["models"] = new JArray(new[] { _settings.Model }.Concat(fallbacks));
+
         using var request = new HttpRequestMessage(HttpMethod.Post, _settings.BaseUrl.TrimEnd('/') + "/chat/completions")
         {
             Content = new StringContent(body.ToString(Formatting.None), Encoding.UTF8, "application/json"),
