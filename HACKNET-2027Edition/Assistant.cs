@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -79,7 +80,7 @@ internal sealed class Assistant
         var parsed = JObject.Parse(json);
         if (parsed["error"] != null) throw new ApiException(0, ExtractError(json));
 
-        string answer = ((string)parsed.SelectToken("choices[0].message.content") ?? "").Trim();
+        string answer = CleanAnswer((string)parsed.SelectToken("choices[0].message.content") ?? "");
         if (answer.Length == 0) answer = "(no answer - try asking again)";
 
         lock (_lock)
@@ -111,6 +112,10 @@ internal sealed class Assistant
     }
 
     private static JObject Message(string role, string content) => new() { ["role"] = role, ["content"] = content };
+
+    // Reasoning models sometimes include their thinking inline; the player only needs the answer.
+    private static string CleanAnswer(string text) =>
+        Regex.Replace(text, @"<think>.*?</think>", "", RegexOptions.Singleline).Trim();
 
     private static string ExtractError(string json)
     {
