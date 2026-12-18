@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -34,6 +35,9 @@ public sealed class Hacknet2027EditionPlugin : BepInEx.Hacknet.HacknetPlugin
 
     public override bool Load()
     {
+        // Hacknet targets .NET 4.0, whose default TLS versions modern APIs reject.
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+
         string apiKey = Config.Bind("AI", "ApiKey", "",
             "Your API key (for OpenRouter: https://openrouter.ai/keys). Leave empty to use the HACKNET_2027EDITION_API_KEY " +
             "environment variable, or for a local server that needs no key. This file stays on your computer; never share or commit it.").Value;
