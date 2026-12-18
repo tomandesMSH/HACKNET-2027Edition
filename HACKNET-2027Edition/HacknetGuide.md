@@ -42,3 +42,25 @@ Screen layout: the network map (top right), the display panel (center, shows the
 - openCDTray / closeCDTray: open/close a node's CD tray (used in some missions).
 - clear: clear the terminal.
 - Typing the name of an .exe in /bin runs it, e.g. SSHcrack 22. Tab completes commands and file names.
+
+## Ports and their crackers
+
+Crackers live in the player's /bin folder. Run them while connected, with the port number:
+- 22 SSH: SSHcrack.exe
+- 21 FTP: FTPBounce.exe (or FTPSprint.exe in Labyrinths)
+- 25 SMTP: SMTPoverflow.exe
+- 80 HTTP: WebServerWorm.exe
+- 1433 SQL: SQL_MemCorrupt.exe
+- 104 Medical: KBT_PortTest.exe
+- 3724 Blizzard Updater: WoWHack.exe
+Labyrinths DLC ports:
+- 6881 BitTorrent: TorrentStreamInjector.exe
+- 443 HTTPS (SSL): SSLTrojan.exe. It works through a second service on the same node: SSLTrojan 443 -s 22 (options: -s SSH, -f FTP, -w HTTP, -r RTSP, followed by that port's number).
+- 211 Transfer: FTPSprint.exe
+- 32 SignalScramble: SignalScramble.exe
+- 9418 Version Control: GitTunnel.exe
+- 192 Pacific Dedicated: PacificPortcrusher.exe
+- 554 RTSP: RTSPCrack.exe
+- 3659 eOS Connection Manager: used by eOS devices (phones). Use eosDeviceScan on a node to find attached eOS devices; their default login is often admin / alpine.
+
+Ports can be remapped on some nodes: a service may sit on a non-standard number. Probe shows the real numbers; use the number probe shows.
