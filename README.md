@@ -60,6 +60,19 @@ Your original saves are left alone, and progress made while modded stays in the 
 | `MemoryTurns` | `6` | How many past questions the AI remembers in a session |
 | `CommandName` | `ai` | The terminal command |
 
+### Run a model on your own PC instead
+
+This needs no account and no internet, and has no limits. You need a graphics card with about 8 GB of video memory for a good 7-8B model.
+
+1. Install [Ollama](https://ollama.com), then run `ollama pull qwen3:8b`.
+2. In `hacknet-2027edition.cfg`, set `BaseUrl = http://localhost:11434/v1` and `Model = qwen3:8b`. Leave `ApiKey` empty.
+
+## Privacy
+
+When you use `ai`, the mod sends your question plus a snapshot of your game to the AI service you configured: node names and IPs, ports, mission emails and goals, file names, your `/bin` tools, your in-game username and recent terminal lines. Run `ai context` to see exactly what is sent. The snapshot only includes what you could see on screen. Hidden data such as admin passwords and firewall solutions is never read. Nothing is sent unless you type `ai`. With a local model, nothing leaves your PC.
+
+Your API key stays on your computer, in your config file or environment. Never commit `hacknet-2027edition.cfg` or share it.
+
 ## Build from source
 
 Requirements: the .NET SDK (any recent version), plus Hacknet with Pathfinder installed. The build references the game's and the loader's own assemblies from your install; none are included in this repository, and the mod has no other dependencies.
